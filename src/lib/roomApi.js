@@ -104,8 +104,16 @@ export async function leaveRoom({ code, uid, pub }) {
     }
     await update(ref(db), updates);
   } else {
-    await set(ref(db, `rooms/${code}/pub/players/${uid}/online`), false);
+    const updates = { [`rooms/${code}/pub/players/${uid}/online`]: false };
+    // Leaving a running game ends it for everyone (final scoreboard is shown).
+    if (pub.status !== 'ended') updates[`rooms/${code}/pub/status`] = 'ended';
+    await update(ref(db), updates);
   }
+}
+
+/** Ends the match for everyone and shows the final scoreboard. Safe to call repeatedly. */
+export async function endMatch({ code }) {
+  await set(ref(db, `rooms/${code}/pub/status`), 'ended');
 }
 
 function dealUpdates(code, order) {
