@@ -165,13 +165,33 @@ export default function App() {
   };
 
   const handleLeave = async () => {
-    if (!window.confirm('Leave this room?')) return;
+    const running = pub && pub.status !== 'lobby' && pub.status !== 'ended';
+    if (!window.confirm(running ? 'Leave now? This ends the game for everyone.' : 'Leave this room?')) return;
     try {
       await leaveRoom({ code, uid, pub });
     } catch {
       /* ignore */
     }
     exitRoom();
+  };
+
+  // From the final scoreboard: start a brand-new room as host.
+  const handleNewRoom = async () => {
+    const me = pub?.players?.[uid] || {};
+    const nm = name.trim() || me.name || 'Player';
+    const av = me.avatar || avatar;
+    setBusy(true);
+    setError('');
+    try {
+      exitRoom();
+      setName(nm);
+      const c = await createRoom({ uid, name: nm, avatar: av });
+      setCode(c);
+    } catch (e) {
+      setError(e.message || 'Could not create a new room.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const toggleMute = () => {
@@ -201,7 +221,7 @@ export default function App() {
   } else if (pub.status === 'lobby') {
     body = <Lobby code={code} pub={pub} uid={uid} onStart={handleStart} busy={busy} error={error} />;
   } else {
-    body = <Game code={code} pub={pub} uid={uid} hand={hand} pending={pending} />;
+    body = <Game code={code} pub={pub} uid={uid} hand={hand} pending={pending} onNewRoom={handleNewRoom} onHome={() => exitRoom()} />;
   }
 
   return (
