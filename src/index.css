@@ -255,3 +255,37 @@ input {
 .safe-bottom {
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
+
+/* ---------- Polish ---------- */
+.felt { position: relative; }
+.felt::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Ctext%20x%3D%2714%27%20y%3D%2744%27%20font-size%3D%2730%27%3E%F0%9F%A5%9F%3C/text%3E%3Ctext%20x%3D%27104%27%20y%3D%2776%27%20font-size%3D%2730%27%3E%E2%98%95%3C/text%3E%3Ctext%20x%3D%2730%27%20y%3D%27132%27%20font-size%3D%2730%27%3E%F0%9F%8F%8F%3C/text%3E%3Ctext%20x%3D%27118%27%20y%3D%27158%27%20font-size%3D%2730%27%3E%F0%9F%9B%BA%3C/text%3E%3C/svg%3E");
+  opacity: 0.07;
+  pointer-events: none;
+}
+.felt > * { position: relative; }
+
+.title-pop {
+  background: linear-gradient(180deg, #fff7b0, #ffd34d 55%, #ff9f1c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #7a3e00;
+  filter: drop-shadow(0 4px 0 #7a3e00) drop-shadow(0 10px 12px rgba(0, 0, 0, 0.35));
+  letter-spacing: 0.5px;
+}
+
+.confetti {
+  position: absolute;
+  top: -8%;
+  font-size: 26px;
+  animation: confettiFall var(--d) linear var(--delay) 1 both;
+}
+@keyframes confettiFall {
+  to {
+    transform: translateY(115vh) rotate(420deg);
+  }
+}
