@@ -107,7 +107,7 @@ export default function Table({ order, players, uid, turn, lastPass, passCount, 
             style={{ left: `${x}%`, top: `${y}%`, width: avatarSize + 20 }}
           >
             <div className="relative">
-              <div className={'rounded-full ' + (isTurn ? 'turn-glow' : '') + (p.online === false ? ' opacity-40' : '')}>
+              <div className={'rounded-full ' + (isTurn ? 'turn-glow bob' : '') + (p.online === false ? ' opacity-40' : '')}>
                 <Avatar id={p.avatar} size={avatarSize} ring={id === uid} />
               </div>
               {phase === 'race' && (tapped || isClaimer) && (
