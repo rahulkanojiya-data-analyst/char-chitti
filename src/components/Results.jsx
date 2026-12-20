@@ -4,6 +4,13 @@ import Avatar from './Avatar.jsx';
 import { CAT_BY_ID, computeTotals, pickLine } from '../lib/gameLogic.js';
 import { playTrombone, playDing } from '../lib/sound.js';
 
+const CONFETTI = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 41) % 100,
+  delay: (i % 8) * 0.2,
+  dur: 2.6 + (i % 5) * 0.5,
+  emoji: ['🎉', '✨', '🪁', '🥟', '☕', '🏏'][i % 6],
+}));
+
 export default function Results({ pub, uid, onNext, onLobby, busy }) {
   const round = pub.round;
   const r = pub.rounds?.[round];
@@ -35,6 +42,17 @@ export default function Results({ pub, uid, onNext, onLobby, busy }) {
 
   return (
     <div className="slide-up mx-auto flex w-full max-w-md flex-col gap-3 px-4 pb-8">
+      <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+        {CONFETTI.map((c, i) => (
+          <span
+            key={i}
+            className="confetti"
+            style={{ left: `${c.left}%`, '--d': `${c.dur}s`, '--delay': `${c.delay}s` }}
+          >
+            {c.emoji}
+          </span>
+        ))}
+      </div>
       <section className="rounded-3xl bg-white/10 p-4 text-center backdrop-blur">
         <Trophy className="mx-auto text-yellow-300" size={34} />
         <h2 className="text-2xl font-bold text-yellow-200">Round {round} Results</h2>
