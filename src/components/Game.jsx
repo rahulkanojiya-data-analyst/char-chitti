@@ -130,17 +130,20 @@ export default function Game({ code, pub, uid, hand, pending }) {
     }
   };
 
-  const doClaim = async () => {
-    if (!winCat || busy) return;
-    setBusy(true);
-    try {
-      await claimWin({ code, uid, cat: winCat });
-    } catch (e) {
-      setErr('Could not claim. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  // AUTO-WIN: the moment you hold 4 matching chits you win – no button needed.
+  const claimedRef = useRef(false);
+  useEffect(() => {
+    claimedRef.current = false;
+  }, [round]);
+  useEffect(() => {
+    if (phase !== 'playing' || !winCat || claimedRef.current) return;
+    claimedRef.current = true;
+    claimWin({ code, uid, cat: winCat }).catch(() => {
+      claimedRef.current = false;
+      setErr('Could not register your win. Check your connection.');
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, winCat]);
 
   const doTap = () => {
     if (iTapped) return;
@@ -243,16 +246,11 @@ export default function Game({ code, pub, uid, hand, pending }) {
             <p className="text-center text-sm font-semibold text-emerald-50">Waiting for the others… the slowest loses!</p>
           )}
 
-          {/* CLAIM WIN */}
+          {/* AUTO WIN banner */}
           {phase === 'playing' && winCat && (
-            <button
-              type="button"
-              onClick={doClaim}
-              disabled={busy}
-              className="claim-glow rounded-2xl bg-gradient-to-b from-yellow-200 to-yellow-400 px-4 py-4 text-2xl font-bold uppercase text-red-700 disabled:opacity-60"
-            >
-              🔔 Claim win &amp; TAP!
-            </button>
+            <div className="claim-glow pop-in rounded-2xl bg-gradient-to-b from-yellow-200 to-yellow-400 px-4 py-4 text-center text-xl font-bold text-red-700">
+              🎉 Four {CAT_BY_ID[winCat]?.emoji} {CAT_BY_ID[winCat]?.label}! You win – tap race starting…
+            </div>
           )}
 
           {err && <div className="rounded-2xl bg-red-500/90 px-4 py-2 text-center text-sm font-semibold">{err}</div>}
