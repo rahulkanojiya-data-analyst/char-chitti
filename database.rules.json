@@ -1,0 +1,67 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        "pub": {
+          ".read": "auth != null",
+
+          "hostId": {
+            ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && newData.exists()))"
+          },
+          "createdAt": {
+            ".write": "auth != null && !data.exists()"
+          },
+
+          "players": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.val() === null || (newData.hasChildren(['name', 'avatar']) && newData.child('name').isString() && newData.child('name').val().length <= 16)"
+            }
+          },
+
+          "taps": {
+            ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() && newData.val() === null",
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() && !data.exists()"
+            }
+          },
+
+          "race": {
+            ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() && (!data.exists() || newData.val() === null)"
+          },
+
+          "rounds": {
+            ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() && newData.val() === null",
+            "$n": {
+              ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() && !data.exists()"
+            }
+          },
+
+          "status":    { ".write": "auth != null && (root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() || !root.child('rooms/' + $room + '/pub/hostId').exists())" },
+          "round":     { ".write": "auth != null && (root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists() || !root.child('rooms/' + $room + '/pub/hostId').exists())" },
+          "order":     { ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()" },
+          "turn":      { ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()" },
+          "startIdx":  { ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()" },
+          "passCount": { ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()" },
+          "lastPass":  { ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()" }
+        },
+
+        "hands": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $room + '/pub/hostId').val() === auth.uid)"
+          }
+        },
+
+        "pending": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && root.child('rooms/' + $room + '/pub/players/' + auth.uid).exists()"
+          }
+        }
+      }
+    }
+  }
+}
