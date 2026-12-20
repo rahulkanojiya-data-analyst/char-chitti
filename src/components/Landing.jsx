@@ -31,7 +31,7 @@ export default function Landing({ name, setName, avatar, setAvatar, inviteCode, 
         </div>
         <h1 className="title-pop text-center text-5xl font-bold">Char Chitti</h1>
         <p className="text-center text-sm text-emerald-100/90">
-          Collect 4 matching chits. Claim it. <b>TAP</b> faster than everyone!
+          Collect 4 matching chits and you win instantly. Everyone else must <b>TAP</b> faster!
         </p>
       </div>
 
