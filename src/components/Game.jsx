@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Eye, RefreshCw } from 'lucide-react';
+import { ArrowRight, Eye, RefreshCw, XCircle } from 'lucide-react';
 import Table from './Table.jsx';
 import Chit from './Chit.jsx';
 import Results from './Results.jsx';
@@ -307,6 +307,21 @@ export default function Game({ code, pub, uid, hand, pending }) {
               className="flex items-center justify-center gap-2 rounded-2xl bg-white/15 px-4 py-2 text-sm font-bold"
             >
               <RefreshCw size={16} /> {turnName} went offline – re-deal this round
+            </button>
+          )}
+
+          {isHost && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm('Cancel this match for everyone? Everyone goes back to the lobby and scores reset.')) {
+                  run(backToLobby);
+                }
+              }}
+              className="flex items-center justify-center gap-2 rounded-2xl bg-red-500/80 px-4 py-2 text-sm font-bold text-white active:scale-[0.98] disabled:opacity-50"
+            >
+              <XCircle size={16} /> Cancel match (host)
             </button>
           )}
         </>
