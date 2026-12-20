@@ -291,6 +291,8 @@ const BG = {
   monkey: ['#ffe0b2', '#ff9800'],
 };
 
+const BLUSH = ['student', 'dadi', 'chai', 'uncle', 'hero', 'rickshaw', 'monsoon'];
+
 export default function Avatar({ id, size = 64, ring = false, className = '', style }) {
   const [c1, c2] = BG[id] || ['#eee', '#bbb'];
   const gid = `bg-${id}`;
@@ -309,15 +311,34 @@ export default function Avatar({ id, size = 64, ring = false, className = '', st
           <stop offset="0%" stopColor={c1} />
           <stop offset="100%" stopColor={c2} />
         </radialGradient>
+        <filter id={`ol-${id}`} x="-8%" y="-8%" width="116%" height="116%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="1.1" result="d" />
+          <feFlood floodColor="#3a2412" floodOpacity="0.9" />
+          <feComposite in2="d" operator="in" result="o" />
+          <feMerge>
+            <feMergeNode in="o" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
         <clipPath id={`clip-${id}`}>
           <circle cx="50" cy="50" r="48" />
         </clipPath>
       </defs>
       <circle cx="50" cy="50" r="48" fill={`url(#${gid})`} />
       <g clipPath={`url(#clip-${id})`}>
-        <Art id={id} />
+        <g filter={`url(#ol-${id})`}>
+          <Art id={id} />
+        </g>
+        {BLUSH.includes(id) && (
+          <g opacity="0.5">
+            <ellipse cx="31" cy="65" rx="4.6" ry="3" fill="#ff6f8a" />
+            <ellipse cx="69" cy="65" rx="4.6" ry="3" fill="#ff6f8a" />
+          </g>
+        )}
+        <ellipse cx="33" cy="18" rx="22" ry="9" fill="#fff" opacity="0.28" transform="rotate(-22 33 18)" />
       </g>
-      <circle cx="50" cy="50" r="48" fill="none" stroke={ring ? '#ffd34d' : 'rgba(0,0,0,0.25)'} strokeWidth={ring ? 4 : 2.5} />
+      <circle cx="50" cy="50" r="46.5" fill="none" stroke="#fff" strokeWidth="3" opacity="0.9" />
+      <circle cx="50" cy="50" r="48" fill="none" stroke={ring ? '#ffd34d' : 'rgba(40,20,0,0.45)'} strokeWidth={ring ? 4.5 : 2.5} />
     </svg>
   );
 }
