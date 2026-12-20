@@ -3,11 +3,12 @@ import { ArrowRight, Eye, RefreshCw, XCircle } from 'lucide-react';
 import Table from './Table.jsx';
 import Chit from './Chit.jsx';
 import Results from './Results.jsx';
-import { CAT_BY_ID, TAP_TIMEOUT_MS, computeTotals, findWinningCategory } from '../lib/gameLogic.js';
-import { passChit, claimWin, tapNow, finalizeRound, nextRound, backToLobby, redealRound } from '../lib/roomApi.js';
+import Ended from './Ended.jsx';
+import { CAT_BY_ID, TAP_TIMEOUT_MS, computeTotals, findWinningCategory, OFFLINE_GRACE_MS } from '../lib/gameLogic.js';
+import { passChit, claimWin, tapNow, finalizeRound, nextRound, backToLobby, redealRound, endMatch } from '../lib/roomApi.js';
 import { playSwipe, playBell, playPop, playDing } from '../lib/sound.js';
 
-export default function Game({ code, pub, uid, hand, pending }) {
+export default function Game({ code, pub, uid, hand, pending, onNewRoom, onHome }) {
   const order = pub.order || [];
   const players = pub.players || {};
   const round = pub.round || 1;
@@ -17,7 +18,7 @@ export default function Game({ code, pub, uid, hand, pending }) {
   const isMyTurn = pub.status === 'playing' && order[turn] === uid;
   const nextUid = order[(myIdx + 1) % n];
   const results = pub.rounds?.[round];
-  const phase = results ? 'results' : pub.status === 'race' ? 'race' : 'playing';
+  const phase = pub.status === 'ended' ? 'ended' : results ? 'results' : pub.status === 'race' ? 'race' : 'playing';
   const isHost = pub.hostId === uid;
 
   const combined = useMemo(() => (pending ? [...hand, pending] : hand), [hand, pending]);
@@ -162,6 +163,17 @@ export default function Game({ code, pub, uid, hand, pending }) {
     }
   };
 
+  // ---- The game only continues while EVERY player is online ----
+  const offlineKey = order.filter((id) => players[id]?.online === false || !players[id]).join(',');
+  useEffect(() => {
+    if (pub.status === 'ended' || !offlineKey) return undefined;
+    const t = setTimeout(() => {
+      endMatch({ code }).catch(() => {});
+    }, OFFLINE_GRACE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offlineKey, pub.status]);
+
   // ---- Derived UI text ----
   const turnName = order[turn] === uid ? 'You' : players[order[turn]]?.name;
   const nextName = nextUid === uid ? 'You' : players[nextUid]?.name;
@@ -173,6 +185,10 @@ export default function Game({ code, pub, uid, hand, pending }) {
   if (phase === 'playing') centerText = isMyTurn ? `Your turn!\nPass to ${nextName}` : `${turnName}'s turn`;
   if (phase === 'race') centerText = `${claimerName} claimed the win!`;
   if (phase === 'results') centerText = `Round ${round} done`;
+
+  if (pub.status === 'ended') {
+    return <Ended pub={pub} uid={uid} onNewRoom={onNewRoom} onHome={onHome} />;
+  }
 
   if (myIdx < 0) {
     return <p className="p-6 text-center">You are not part of this game. Ask the host to start a new room.</p>;
@@ -315,8 +331,8 @@ export default function Game({ code, pub, uid, hand, pending }) {
               type="button"
               disabled={busy}
               onClick={() => {
-                if (window.confirm('Cancel this match for everyone? Everyone goes back to the lobby and scores reset.')) {
-                  run(backToLobby);
+                if (window.confirm('Cancel this match for everyone? The final scores will be shown.')) {
+                  run(endMatch);
                 }
               }}
               className="flex items-center justify-center gap-2 rounded-2xl bg-red-500/80 px-4 py-2 text-sm font-bold text-white active:scale-[0.98] disabled:opacity-50"
