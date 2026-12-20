@@ -3,6 +3,8 @@
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 10;
 export const TAP_TIMEOUT_MS = 15000;
+// A player offline for this long ends the whole match (short network blips are forgiven).
+export const OFFLINE_GRACE_MS = 8000;
 
 // 10 categories so rooms of up to 10 players each get unique chit types.
 // A room with N players uses the first N categories (4 identical chits each).
