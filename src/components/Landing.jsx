@@ -29,7 +29,7 @@ export default function Landing({ name, setName, avatar, setAvatar, inviteCode, 
             </div>
           ))}
         </div>
-        <h1 className="text-center text-4xl font-bold text-yellow-200 drop-shadow">Char Chitti</h1>
+        <h1 className="title-pop text-center text-5xl font-bold">Char Chitti</h1>
         <p className="text-center text-sm text-emerald-100/90">
           Collect 4 matching chits. Claim it. <b>TAP</b> faster than everyone!
         </p>
@@ -45,10 +45,15 @@ export default function Landing({ name, setName, avatar, setAvatar, inviteCode, 
           className="w-full rounded-2xl border-2 border-transparent bg-white px-4 py-3 text-lg font-semibold text-green-900 placeholder-green-900/40 outline-none focus:border-yellow-300"
         />
 
-        <div className="mb-2 mt-4 flex items-baseline justify-between">
-          <label className="text-sm font-semibold text-emerald-50">Pick your character</label>
-          <span className="text-sm font-bold text-yellow-200">{AVATARS.find((a) => a.id === avatar)?.title}</span>
+        <div className="mt-4 flex flex-col items-center">
+          <div key={avatar} className="pop-in bob drop-shadow-xl">
+            <Avatar id={avatar} size={110} ring />
+          </div>
+          <div className="mt-2 rounded-full bg-yellow-300 px-4 py-1 text-base font-bold text-green-900 shadow">
+            {AVATARS.find((a) => a.id === avatar)?.title}
+          </div>
         </div>
+        <label className="mb-2 mt-4 block text-sm font-semibold text-emerald-50">Pick your character</label>
         <div className="grid grid-cols-4 gap-2">
           {AVATARS.map((a) => (
             <button
@@ -56,7 +61,7 @@ export default function Landing({ name, setName, avatar, setAvatar, inviteCode, 
               type="button"
               onClick={() => setAvatar(a.id)}
               className={
-                'flex flex-col items-center rounded-2xl p-1.5 transition active:scale-95 ' +
+                'flex flex-col items-center rounded-2xl p-1.5 transition hover:-translate-y-1 active:scale-95 ' +
                 (avatar === a.id ? 'bg-yellow-300 shadow-lg shadow-yellow-500/40' : 'bg-white/10')
               }
             >
